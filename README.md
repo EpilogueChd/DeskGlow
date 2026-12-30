@@ -1,0 +1,27 @@
+# DeskGlow
+
+A menu bar app for controlling monitors on an Apple Silicon Mac. Needs macOS 14.2 or later; Liquid Glass needs macOS 26.
+
+**It has not been compiled or run on a Mac yet.** The display maths, monitor messages and link parsing are tested; the rest has only been syntax-checked.
+
+## Build
+
+1. In Terminal: `xcode-select --install`
+2. In this folder: `bash build.sh`
+3. A DeskGlow window opens (`build/DeskGlow.dmg`). Drag DeskGlow onto Applications, then open it.
+
+Each rebuild is a new app to macOS, so Accessibility and Screen Recording permissions may need granting again.
+
+## If something goes wrong
+
+- Screen too dark: Control-Option-0 resets color and dimming.
+- Resolution, HDR and sharper text undo themselves after 15 seconds unless you choose Keep.
+- Quitting restores colors, disconnected displays and mirroring.
+
+## Not included
+
+- EDID overrides: a bad one can blank the only screen.
+- RGB/YCbCr color modes and color range: no dependable way to set them was found.
+- Color tables (.cube) and sharpening apply to Picture in Picture, not the whole desktop.
+- Sharper text and virtual screens are not turned back on after a restart.
+- TV and receiver control, MacBook features, and Control Center, Live Activity and AI-client integrations.

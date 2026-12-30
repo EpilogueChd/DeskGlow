@@ -1,0 +1,13 @@
+name: Build
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: swiftc -swift-version 5 Core/*.swift Tests/main.swift -o /tmp/coretest && /tmp/coretest
+      - run: ./build.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: DeskGlow, path: build/DeskGlow.dmg }
