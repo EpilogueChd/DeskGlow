@@ -11,3 +11,25 @@ jobs:
       - run: ./build.sh
       - uses: actions/upload-artifact@v4
         with: { name: DeskGlow, path: build/DeskGlow.dmg }
+      - name: Install from the DMG and launch
+        run: |
+          hdiutil attach build/DeskGlow.dmg -mountpoint /tmp/dg -nobrowse
+          ls -la /tmp/dg
+          cp -R /tmp/dg/DeskGlow.app /Applications/
+          hdiutil detach /tmp/dg
+          codesign --verify --strict --verbose=2 /Applications/DeskGlow.app
+          open /Applications/DeskGlow.app
+          sleep 8
+          pgrep -x DeskGlow
+          open "deskglow://set?dimming=30&warmth=4500"
+          sleep 4
+          pgrep -x DeskGlow
+          cat "$HOME/Library/Application Support/DeskGlow/settings.json"
+          osascript -e 'tell application "System Events" to tell process "DeskGlow" to click menu bar item 1 of menu bar 2' || osascript -e 'tell application "System Events" to tell process "DeskGlow" to click menu bar item 1 of menu bar 1' || true
+          sleep 3
+          screencapture -x screen.png || true
+          pgrep -x DeskGlow
+          ls ~/Library/Logs/DiagnosticReports | grep DeskGlow && exit 1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screen, path: screen.png, if-no-files-found: ignore }
