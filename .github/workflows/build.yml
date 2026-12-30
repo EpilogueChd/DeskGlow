@@ -41,3 +41,48 @@ jobs:
         run: |
           gh release view v1.0 >/dev/null 2>&1 || gh release create v1.0 --target "$GITHUB_SHA" --title "DeskGlow 1.0" --notes "For Apple Silicon Macs with macOS 14.2 or later."
           gh release upload v1.0 build/DeskGlow.dmg --clobber
+      - name: Install with the README command
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pkill -x DeskGlow; rm -rf /Applications/DeskGlow.app
+          bash install-mac.sh
+          sleep 5
+          pgrep -x DeskGlow
+  windows:
+    runs-on: windows-2022
+    needs: mac
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: Windows
+    steps:
+      - uses: actions/checkout@v4
+      - run: dotnet run --project tests
+      - run: dotnet build DeskGlow.csproj -c Release
+      - name: Launch
+        run: |
+          $p = Start-Process bin/Release/net48/DeskGlow.exe -ArgumentList '--show' -PassThru
+          Start-Sleep 12
+          if ($p.HasExited) { Get-WinEvent -LogName Application -MaxEvents 5 | Format-List Message; throw "DeskGlow closed by itself" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
+          $i.Save("$env:RUNNER_TEMP\s.jpg", [System.Drawing.Imaging.ImageFormat]::Jpeg)
+          "SHOT"; [Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:RUNNER_TEMP\s.jpg"), 'InsertLineBreaks'); "ENDSHOT"
+          Stop-Process $p
+      - name: Publish the zip
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory DeskGlow | Out-Null
+          Copy-Item bin/Release/net48/DeskGlow.exe, bin/Release/net48/DeskGlow.exe.config, README.txt DeskGlow
+          Compress-Archive DeskGlow DeskGlow-Windows.zip
+          gh release upload v1.0 DeskGlow-Windows.zip --clobber
+          gh release download v1.0 -R EpilogueChd/DeskGlow -p DeskGlow-Windows.zip -O "$env:TEMP\DeskGlow.zip" --clobber
+          Expand-Archive "$env:TEMP\DeskGlow.zip" "$env:LOCALAPPDATA" -Force
+          $p = Start-Process "$env:LOCALAPPDATA\DeskGlow\DeskGlow.exe" -PassThru; Start-Sleep 5
+          if ($p.HasExited) { throw "The installed copy closed by itself" }

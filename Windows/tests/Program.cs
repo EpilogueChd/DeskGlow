@@ -1,0 +1,20 @@
+using DeskGlow;
+int bad = 0, n = 0;
+void Check(bool ok, string name) { n++; if (!ok) { bad++; Console.WriteLine("FAIL " + name); } }
+var real = "(prot(monitor)type(lcd)model(X)cmds(01 02 03)vcp(02 04 10 12 14(05 08 0B) 60(01 03 11 12) 62 8D(01 02))mccs_ver(2.1))";
+Check(Inputs.Parse(real).SequenceEqual(new[] { 1, 3, 0x11, 0x12 }), "inputs");
+Check(Inputs.Parse("vcp(10 60( 0F 11 )").SequenceEqual(new[] { 15, 17 }), "spaces and missing bracket");
+Check(Inputs.Parse("").Count == 0 && Inputs.Parse("vcp").Count == 0 && Inputs.Parse("vcp(10 12)").Count == 0, "none listed");
+Check(Inputs.Name(1) == "VGA 1" && Inputs.Name(0x11) == "HDMI 1" && Inputs.Name(99) == "Input 99", "names");
+var id = ColorMath.Ramp(new Look());
+Check(Enumerable.Range(0, 256).All(i => id[i] == i * 257 && id[512 + i] == i * 257), "neutral ramp");
+var warm = ColorMath.Ramp(new Look { Kelvin = 3500 });
+Check(warm[255] == 65535 && warm[255] > warm[511] && warm[511] > warm[767], "warm");
+Check(Preset.Defaults().All(p => { var r = ColorMath.Ramp(p.Look); return Enumerable.Range(1, 255).All(i => r[i] >= r[i - 1]); }), "monotonic");
+var s = new[] { new ScheduleItem { Minute = 1200, Preset = "N" }, new ScheduleItem { Minute = 420, Preset = "D" } };
+Check(ScheduleItem.Active(s, 500)!.Preset == "D" && ScheduleItem.Active(s, 10)!.Preset == "N" && ScheduleItem.Active(new ScheduleItem[0], 1) == null, "schedule");
+var set = new Settings(); set.For("a").Brightness = 5; set.Presets = Preset.Defaults();
+var x = new System.Xml.Serialization.XmlSerializer(typeof(Settings)); var w = new StringWriter(); x.Serialize(w, set);
+var back = (Settings)x.Deserialize(new StringReader(w.ToString()))!;
+Check(back.For("a").Brightness == 5 && back.For("a").Volume == null && back.Presets.Count == 4, "settings round trip");
+Console.WriteLine($"{n - bad}/{n} checks passed"); return bad;
