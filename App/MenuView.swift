@@ -11,7 +11,7 @@ struct SliderRow: View {
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: symbol).frame(width: 18).foregroundStyle(.secondary)
-            Text(title).frame(width: 84, alignment: .leading)
+            Text(title).fixedSize().frame(width: 96, alignment: .leading)
             Slider(value: Binding(get: { min(max(value, range.lowerBound), range.upperBound) }, set: set), in: range)
                 .accessibilityLabel(title)
             Text(text(value)).monospacedDigit().foregroundStyle(.secondary).frame(width: 46, alignment: .trailing)
@@ -73,6 +73,7 @@ struct MenuView: View {
             .disabled(!model.canPerform(.louder))
         if !model.answers(d, .brightness) && !d.isVirtual {
             Text("This monitor is not answering brightness commands. Extra dimming still works.").font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         if !model.canPerform(.louder) {
             Button("Use software volume") { model.setSoftwareAudio(true) }.controlSize(.small)

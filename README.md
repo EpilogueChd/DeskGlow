@@ -2,7 +2,7 @@
 
 A menu bar app for controlling monitors on an Apple Silicon Mac. Needs macOS 14.2 or later; Liquid Glass needs macOS 26.
 
-**It has not been compiled or run on a Mac yet.** The display maths, monitor messages and link parsing are tested; the rest has only been syntax-checked.
+Each build is compiled, installed from the DMG and launched on GitHub's Macs. Commands to a real monitor, HDR, sharper text and sound have not been tested there.
 
 ## Build
 
