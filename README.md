@@ -4,7 +4,15 @@ A menu bar app for controlling monitors on an Apple Silicon Mac. Needs macOS 14.
 
 Each build is compiled, installed from the DMG and launched on GitHub's Macs. Commands to a real monitor, HDR, sharper text and sound have not been tested there.
 
-## Build
+## Install
+
+Mac, in Terminal:
+
+    curl -fsSL https://raw.githubusercontent.com/EpilogueChd/DeskGlow/main/install-mac.sh | bash
+
+Or download `DeskGlow.dmg` (Mac) or `DeskGlow-Windows.zip` (Windows 10 and 11) from Releases. The apps are not signed with a paid certificate, so a downloaded copy shows a warning the first time.
+
+## Build for Mac
 
 1. In Terminal: `xcode-select --install`
 2. In this folder: `bash build.sh`

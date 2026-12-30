@@ -46,7 +46,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          pkill -x DeskGlow; rm -rf /Applications/DeskGlow.app
+          rm -rf /Applications/DeskGlow.app
           bash install-mac.sh
           sleep 5
           pgrep -x DeskGlow
