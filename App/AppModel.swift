@@ -145,7 +145,7 @@ private func displaysChanged(_ id: CGDirectDisplayID, _ flags: CGDisplayChangeSu
         monitor.read(d.id, only: physical.count == 1, codes: [.brightness, .contrast, .volume]) { r in
             self.replies[d.id] = r
             var s = self.state(d)
-            func settle(_ code: VCP, _ saved: Double?) -> Double? {
+            @MainActor func settle(_ code: VCP, _ saved: Double?) -> Double? {
                 guard case .value(let current, let max)? = r[code], max > 0 else { return saved }
                 if restore, let saved = saved { self.send(d, code, saved); return saved }
                 return Double(current) / Double(max) * 100
